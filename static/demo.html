@@ -3,57 +3,101 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AskMySite — Live Demo</title>
+  <title>AskMySite — AI assistant for any website</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 50px auto; padding: 0 20px; color: #1e293b; line-height: 1.6; }
-    h1 { color: #0ea5e9; margin-bottom: 4px; }
-    .sub { color: #64748b; margin-top: 0; }
-    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 24px 0; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    input[type=url] { flex: 1; min-width: 220px; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
-    button { background: #0ea5e9; color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 600; cursor: pointer; font-size: 14px; }
-    button:disabled { opacity: .6; cursor: default; }
-    #status { margin-top: 12px; font-size: 14px; color: #334155; min-height: 20px; }
-    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; }
-    .hint { color: #64748b; font-size: 13px; }
+    :root { --navy:#0c1a36; --blue:#0ea5e9; --blue2:#0369a1; --ink:#0f172a; --muted:#64748b; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color: var(--ink); background: #f1f5f9; }
+    .hero { background: linear-gradient(135deg, var(--navy), #0e4d7e 70%, var(--blue2));
+            color: #fff; padding: 64px 24px 90px; text-align: center; position: relative; overflow: hidden; }
+    .hero::after { content:""; position:absolute; inset:0; background:radial-gradient(600px 300px at 70% 0%, rgba(56,189,248,.25), transparent 70%); }
+    .badge { display:inline-block; font-size:13px; letter-spacing:.04em; text-transform:uppercase;
+             background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.18); color:#cfe8fb;
+             padding:6px 14px; border-radius:999px; margin-bottom:20px; position:relative; }
+    .hero h1 { font-size: 44px; margin: 0 0 14px; letter-spacing:-.02em; position:relative; }
+    .hero p { font-size: 18px; color:#cbd5e1; max-width: 600px; margin: 0 auto; line-height:1.6; position:relative; }
+    .wrap { max-width: 720px; margin: -54px auto 0; padding: 0 24px 80px; position: relative; }
+    .card { background:#fff; border:1px solid #e2e8f0; border-radius:16px; padding:24px;
+            box-shadow: 0 16px 40px rgba(15,23,42,.10); }
+    .card h2 { margin:0 0 6px; font-size:18px; }
+    .card .sub { margin:0 0 16px; color:var(--muted); font-size:14px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; }
+    input[type=url]{ flex:1; min-width:240px; padding:13px 15px; border:1px solid #cbd5e1; border-radius:10px; font-size:15px; outline:none; }
+    input[type=url]:focus{ border-color:var(--blue); box-shadow:0 0 0 3px rgba(14,165,233,.15); }
+    button.go { background:linear-gradient(135deg,var(--blue),var(--blue2)); color:#fff; border:0;
+                border-radius:10px; padding:13px 22px; font-weight:600; font-size:15px; cursor:pointer; transition:transform .15s, opacity .2s; }
+    button.go:hover { transform:translateY(-1px); }
+    button.go:disabled { opacity:.6; cursor:default; transform:none; }
+    #status { margin-top:16px; font-size:14px; color:#334155; display:flex; align-items:center; gap:8px; min-height:22px; }
+    .spin { width:16px; height:16px; border:2px solid #cbd5e1; border-top-color:var(--blue); border-radius:50%; animation:sp .7s linear infinite; }
+    @keyframes sp { to { transform:rotate(360deg); } }
+    .chips { margin-top:12px; display:flex; flex-wrap:wrap; gap:6px; }
+    .chip { font-size:12px; background:#eff6ff; color:#0369a1; border:1px solid #dbeafe; border-radius:999px; padding:4px 10px; }
+    .features { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px; margin-top:26px; }
+    .feat { background:#fff; border:1px solid #e2e8f0; border-radius:14px; padding:18px; }
+    .feat .ic { width:36px; height:36px; border-radius:10px; background:#e0f2fe; display:flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:10px; }
+    .feat h3 { margin:0 0 4px; font-size:15px; }
+    .feat p { margin:0; font-size:13px; color:var(--muted); line-height:1.5; }
+    .hint { color:var(--muted); }
   </style>
 </head>
 <body>
-  <h1>AskMySite</h1>
-  <p class="sub">An AI assistant trained on any website's content. Paste a URL, then ask the chat (💬, bottom-right) — answers come with source citations.</p>
+  <div class="hero">
+    <span class="badge">RAG · Source-cited · One-line install</span>
+    <h1>AskMySite</h1>
+    <p>An AI assistant trained on any website's content. Paste a URL, then ask away in the chat — every answer comes with sources.</p>
+  </div>
 
-  <div class="card">
-    <div class="row">
-      <input id="url" type="url" placeholder="https://example.com" value="https://www.python.org">
-      <button id="go">Crawl this site</button>
+  <div class="wrap">
+    <div class="card">
+      <h2>Try it on any website</h2>
+      <p class="sub">Enter a URL — it gets crawled and indexed live, then the 💬 assistant (bottom-right) can answer questions about it.</p>
+      <div class="row">
+        <input id="url" type="url" placeholder="https://example.com" value="https://www.python.org">
+        <button class="go" id="go">Crawl this site</button>
+      </div>
+      <div id="status" class="hint">Enter a URL and click <b>&nbsp;Crawl this site</b>&nbsp; to begin.</div>
+      <div class="chips" id="chips"></div>
     </div>
-    <div id="status" class="hint">Paste a URL and click <b>Crawl this site</b> to get started.</div>
+
+    <div class="features">
+      <div class="feat"><div class="ic">🎯</div><h3>Grounded answers</h3><p>Replies use only the site's content, with inline source links.</p></div>
+      <div class="feat"><div class="ic">🛡️</div><h3>No hallucinations</h3><p>If it's not on the site, the assistant says so instead of guessing.</p></div>
+      <div class="feat"><div class="ic">⚡</div><h3>Streaming replies</h3><p>Answers stream in token-by-token for a fast, live feel.</p></div>
+      <div class="feat"><div class="ic">🔌</div><h3>One-line install</h3><p>Embed on any site with a single <code>&lt;script&gt;</code> tag.</p></div>
+      <div class="feat"><div class="ic">🌐</div><h3>Multilingual</h3><p>Answers visitors in their own language, automatically.</p></div>
+      <div class="feat"><div class="ic">🕐</div><h3>Always on</h3><p>Handles visitor questions instantly, around the clock.</p></div>
+    </div>
   </div>
 
   <script src="/widget.js"></script>
   <script>
-    const btn = document.getElementById("go");
-    const statusEl = document.getElementById("status");
-    btn.onclick = async () => {
-      const url = document.getElementById("url").value.trim();
+    var btn = document.getElementById("go");
+    var statusEl = document.getElementById("status");
+    var chips = document.getElementById("chips");
+    btn.onclick = async function () {
+      var url = document.getElementById("url").value.trim();
       if (!url) return;
-      btn.disabled = true;
-      statusEl.innerHTML = "⏳ Crawling <code>" + url + "</code> … (this can take 10–30s)";
+      btn.disabled = true; chips.innerHTML = "";
+      statusEl.innerHTML = '<span class="spin"></span> Crawling and indexing… (10–30s)';
       try {
-        const res = await fetch("/ingest", {
+        var res = await fetch("/ingest", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ url, max_pages: 10 })
+          body: JSON.stringify({ url: url, max_pages: 10 })
         });
-        const data = await res.json();
+        var data = await res.json();
         if (!res.ok) throw new Error(data.error || "failed");
-        statusEl.innerHTML = "✅ Crawled <b>" + data.pages + "</b> page(s), "
-          + data.chunks + " chunks indexed. Now click the 💬 bubble and ask away!";
+        statusEl.innerHTML = "✅ Indexed <b>&nbsp;" + data.pages + " page(s)</b>, " + data.chunks +
+          " chunks. Click the 💬 bubble and ask away!";
+        (data.urls || []).slice(0, 6).forEach(function (u) {
+          var c = document.createElement("span"); c.className = "chip";
+          try { c.textContent = new URL(u).pathname || u; } catch (e) { c.textContent = u; }
+          chips.appendChild(c);
+        });
       } catch (e) {
         statusEl.innerHTML = "⚠️ " + e.message;
-      } finally {
-        btn.disabled = false;
-      }
+      } finally { btn.disabled = false; }
     };
   </script>
 </body>
