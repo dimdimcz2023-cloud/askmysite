@@ -1,0 +1,11 @@
+# Minimum versions only (>=) so pip won't force-downgrade your other tools.
+# Best practice: install inside a virtualenv (see README) to fully isolate.
+fastapi>=0.110
+uvicorn[standard]>=0.31
+openai>=1.40
+faiss-cpu>=1.8
+beautifulsoup4>=4.12
+requests>=2.32
+numpy>=1.26
+pydantic>=2.9
+lxml>=5.0

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AskMySite — Live Demo</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 50px auto; padding: 0 20px; color: #1e293b; line-height: 1.6; }
+    h1 { color: #0ea5e9; margin-bottom: 4px; }
+    .sub { color: #64748b; margin-top: 0; }
+    .card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 20px; margin: 24px 0; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input[type=url] { flex: 1; min-width: 220px; padding: 11px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+    button { background: #0ea5e9; color: #fff; border: 0; border-radius: 8px; padding: 11px 18px; font-weight: 600; cursor: pointer; font-size: 14px; }
+    button:disabled { opacity: .6; cursor: default; }
+    #status { margin-top: 12px; font-size: 14px; color: #334155; min-height: 20px; }
+    code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; }
+    .hint { color: #64748b; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h1>AskMySite</h1>
+  <p class="sub">An AI assistant trained on any website's content. Paste a URL, then ask the chat (💬, bottom-right) — answers come with source citations.</p>
+
+  <div class="card">
+    <div class="row">
+      <input id="url" type="url" placeholder="https://example.com" value="https://www.python.org">
+      <button id="go">Crawl this site</button>
+    </div>
+    <div id="status" class="hint">Paste a URL and click <b>Crawl this site</b> to get started.</div>
+  </div>
+
+  <script src="/widget.js"></script>
+  <script>
+    const btn = document.getElementById("go");
+    const statusEl = document.getElementById("status");
+    btn.onclick = async () => {
+      const url = document.getElementById("url").value.trim();
+      if (!url) return;
+      btn.disabled = true;
+      statusEl.innerHTML = "⏳ Crawling <code>" + url + "</code> … (this can take 10–30s)";
+      try {
+        const res = await fetch("/ingest", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, max_pages: 10 })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "failed");
+        statusEl.innerHTML = "✅ Crawled <b>" + data.pages + "</b> page(s), "
+          + data.chunks + " chunks indexed. Now click the 💬 bubble and ask away!";
+      } catch (e) {
+        statusEl.innerHTML = "⚠️ " + e.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
+  </script>
+</body>
+</html>
